@@ -5,6 +5,85 @@ import { getArticle } from "../data/articles";
 const NYT_HEADLINE =
   "font-['Archivo'] font-extrabold uppercase text-foreground leading-[1.02] tracking-[-0.01em]";
 
+const HOME_PHOTO_BW =
+  "grayscale(100%) contrast(1.06) brightness(0.95)";
+
+const PHOTO_CAPTION_CLASS =
+  "font-['Lato'] text-[8px] leading-[1.4] text-foreground/70 mt-1";
+
+const HOME_PHOTOS = {
+  mg0388: {
+    src: "/mg-0388.jpg",
+    alt: "Fredo is wearing our Monogramm windbreaker",
+    caption: "Fredo is wearing our Monogramm windbreaker",
+  },
+  dsc5561: {
+    src: "/dsc-5561.jpg",
+    alt: "Leander Sonntag is wearing our sport jacket",
+    caption: "Leander Sonntag is wearing our sport jacket",
+  },
+} as const;
+
+function HomeBottomPhoto({
+  src,
+  alt,
+  caption,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  className?: string;
+}) {
+  return (
+    <figure className={`m-0 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        className="w-full block object-cover aspect-video"
+        style={{ filter: HOME_PHOTO_BW }}
+      />
+      <figcaption className={PHOTO_CAPTION_CLASS}>{caption}</figcaption>
+    </figure>
+  );
+}
+
+function splitBodyEvenly(paragraphs: string[]): [string, string] {
+  const full = paragraphs.join(" ").trim();
+  if (!full) return ["", ""];
+
+  const mid = Math.floor(full.length / 2);
+  let splitAt = full.lastIndexOf(" ", mid);
+  if (splitAt < mid * 0.7) splitAt = full.indexOf(" ", mid);
+  if (splitAt < 0) splitAt = mid;
+
+  return [full.slice(0, splitAt).trim(), full.slice(splitAt).trim()];
+}
+
+function BalancedBodyColumns({
+  paragraphs,
+  className = "",
+  gapClass = "gap-3",
+}: {
+  paragraphs: string[];
+  className?: string;
+  gapClass?: string;
+}) {
+  const [left, right] = splitBodyEvenly(paragraphs);
+
+  return (
+    <div className={`grid grid-cols-2 ${gapClass} ${className}`}>
+      <div className="text-justify">
+        <Body text={left} />
+      </div>
+      <div className="text-justify">
+        <Body text={right} />
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const lead = getArticle("a-question-of-affordability")!;
   const belowWide = getArticle("celebrating-a-century")!;
@@ -39,10 +118,11 @@ export default function Home() {
           )}
         </Link>
 
-        <div className="[column-count:2] [column-gap:12px] [column-rule:1px_solid_rgba(0,0,0,0.15)] mb-4">
-          {lead.body.map((p, i) => (
-            <Body key={i} text={p} />
-          ))}
+        <BalancedBodyColumns paragraphs={lead.body} className="mb-4" gapClass="gap-[12px]" />
+
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <HomeBottomPhoto {...HOME_PHOTOS.mg0388} />
+          <HomeBottomPhoto {...HOME_PHOTOS.dsc5561} />
         </div>
 
         <div className="border-t border-foreground pt-3 grid grid-cols-1 gap-4 mb-2">
@@ -78,34 +158,27 @@ export default function Home() {
             </div>
           </div>
         </div>
-
-        <Link
-          href={`/article/${lead.id}`}
-          className="font-['Lato'] text-[8px] tracking-widest uppercase text-foreground/70 underline underline-offset-2"
-        >
-          Continue reading →
-        </Link>
       </div>
 
       {/* ===== DESKTOP ===== */}
-      <div className="hidden md:grid md:grid-cols-3 md:mt-3 md:items-start">
-        {/* Left stack · cols 1–2 — video then articles, no row-height gap */}
-        <div className="col-span-2 flex flex-col min-w-0">
-          <figure className="m-0 border-none pr-2 pb-1.5 pt-2">
-            <Link href={`/article/${lead.id}`} className="block w-full">
+      <div className="hidden md:grid md:grid-cols-3 md:mt-3 md:h-[80vh] md:min-h-0 md:items-stretch">
+        {/* Left stack · cols 1–2 — video then articles */}
+        <div className="col-span-2 flex flex-col min-w-0 h-full min-h-0">
+          <figure className="m-0 flex-1 min-h-0 flex flex-col border-none pr-2 pt-2 pb-1.5">
+            <Link href={`/article/${lead.id}`} className="block flex-1 min-h-0">
               <ArticleHero
                 hero={lead.hero}
                 heroVideo={lead.heroVideo}
                 alt={lead.headline}
-                className="w-full h-auto block"
+                className="w-full h-full object-cover block"
               />
             </Link>
-            <figcaption className="font-['Lato'] text-[8px] leading-[1.4] text-foreground/70 mt-1">
+            <figcaption className="shrink-0 font-['Lato'] text-[8px] leading-[1.4] text-foreground/70 mt-1">
               {lead.heroCaption}
             </figcaption>
           </figure>
 
-          <section className="pr-2 pt-1.5 pb-0 grid grid-cols-3 gap-0 items-start">
+          <section className="shrink-0 pr-2 pt-1.5 pb-0 grid grid-cols-3 gap-0 items-start">
             <article className="col-span-2 min-w-0 pr-2 border-0">
               <Link href={`/article/${belowWide.id}`} className="block mb-1">
                 <h2 className={`${NYT_HEADLINE} text-[clamp(11px,1.3vw,16px)] leading-[1.05]`}>
@@ -125,12 +198,6 @@ export default function Home() {
                   <Body key={i} text={p} />
                 ))}
               </div>
-              <Link
-                href={`/article/${belowWide.id}`}
-                className="font-['Lato'] text-[7px] tracking-widest uppercase text-foreground/60 underline underline-offset-2 mt-0.5 inline-block"
-              >
-                Continued on page 2 →
-              </Link>
             </article>
 
             <article className="col-span-1 min-w-0 pl-2 border-0">
@@ -147,20 +214,13 @@ export default function Home() {
                   <Body key={i} text={p} />
                 ))}
               </div>
-              <Link
-                href={`/article/${belowNarrow.id}`}
-                className="font-['Lato'] text-[7px] tracking-widest uppercase text-foreground/60 underline underline-offset-2 mt-0.5 inline-block"
-              >
-                More →
-              </Link>
             </article>
           </section>
         </div>
 
         {/* Right · col 3 — lead story */}
-        <article className="col-start-3 row-start-1 pl-2 pt-2 pb-2 flex flex-col min-h-0 border-none">
-          <SmallCap className="mb-1">{lead.section}</SmallCap>
-          <Link href={`/article/${lead.id}`} className="block mb-2">
+        <article className="col-start-3 row-start-1 pl-2 pt-2 pb-0 min-w-0 h-full min-h-0 border-none flex flex-col">
+          <Link href={`/article/${lead.id}`} className="block mb-2 shrink-0">
             <h1 className={`${NYT_HEADLINE} mb-1.5`} style={{ fontSize: "clamp(18px, 2.2vw, 28px)" }}>
               {lead.headline}
             </h1>
@@ -173,20 +233,14 @@ export default function Home() {
               </p>
             )}
           </Link>
-          <p className="font-['Lato'] text-[7.5px] tracking-widest uppercase text-foreground/60 mb-2">
+          <p className="font-['Lato'] text-[7.5px] tracking-widest uppercase text-foreground/60 mb-2 shrink-0">
             {lead.byline}
           </p>
-          <div className="flex-1 min-h-0 [column-count:2] [column-gap:10px] max-[1000px]:[column-count:1] max-[1000px]:[column-gap:0]">
-            {lead.body.map((p, i) => (
-              <Body key={i} text={p} />
-            ))}
+          <BalancedBodyColumns paragraphs={lead.body} className="flex-1 min-h-0" gapClass="gap-[10px]" />
+          <div className="mt-auto shrink-0 pt-2 grid grid-cols-2 gap-1.5 items-end">
+            <HomeBottomPhoto {...HOME_PHOTOS.mg0388} />
+            <HomeBottomPhoto {...HOME_PHOTOS.dsc5561} />
           </div>
-          <Link
-            href={`/article/${lead.id}`}
-            className="font-['Lato'] text-[8px] tracking-widest uppercase text-foreground/70 underline underline-offset-2 mt-2 shrink-0"
-          >
-            Continue reading →
-          </Link>
         </article>
       </div>
 
