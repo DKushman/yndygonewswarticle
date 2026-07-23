@@ -1,4 +1,43 @@
 import Link from "next/link";
+import { Droplet, Sun } from "lucide-react";
+import { MastheadDateBar } from "./MastheadDateBar";
+
+const HERO_FILTER_COLOR = "contrast(1.03) saturate(1.02)";
+const HERO_FILTER_BW = "grayscale(100%) contrast(1.06) brightness(0.95)";
+
+/** Article hero — video when set, otherwise image. */
+export function ArticleHero({
+  hero,
+  heroVideo,
+  alt,
+  heroColor,
+  className = "",
+}: {
+  hero: string;
+  heroVideo?: string;
+  alt: string;
+  heroColor?: boolean;
+  className?: string;
+}) {
+  const filter = heroColor ? HERO_FILTER_COLOR : HERO_FILTER_BW;
+
+  if (heroVideo) {
+    return (
+      <video
+        src={heroVideo}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-label={alt}
+        className={className}
+        style={{ filter }}
+      />
+    );
+  }
+
+  return <img src={hero} alt={alt} className={className} style={{ filter }} />;
+}
 
 export function Body({ text }: { text: string }) {
   return (
@@ -27,19 +66,9 @@ export function Logo({ className = "", href = "/" }: { className?: string; href?
 
 /**
  * Shared masthead header — identical on every page.
- * Modeled on the classic broadsheet nameplate: motto box · logo · weather,
- * with a rule bar below carrying navigation, the date and the price.
+ * Motto box · logo · weather symbols · rule bar with weekday · date · location.
  */
-export function Header({ date }: { date?: string }) {
-  const shownDate =
-    date ??
-    new Date().toLocaleDateString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-
+export function Header() {
   return (
     <header className="pt-3 pb-1">
       {/* Nameplate row */}
@@ -63,39 +92,23 @@ export function Header({ date }: { date?: string }) {
           <Logo className="h-9 sm:h-12 md:h-16 w-auto" />
         </div>
 
-        {/* Weather — full on desktop, degrees + condition on mobile */}
-        <div className="justify-self-end max-w-[220px] text-right">
-          <div className="hidden sm:block">
-            <div className="font-['Lato'] text-[11px] tracking-widest uppercase text-foreground font-bold mb-0.5">
-              The Weather
-            </div>
-            <p className="font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground/75">
-              Today, clouds and sun, turning windy, high 61. Tonight, very windy, a shower early, low 48. Tomorrow, sunny to partly cloudy, windy, high 54.
-            </p>
-          </div>
-          <div className="sm:hidden">
-            <div className="font-['Lato'] text-[11px] tracking-widest uppercase text-foreground font-bold">
-              61° · Sunny
-            </div>
-          </div>
+        {/* Weather — symbols and numbers only */}
+        <div
+          className="justify-self-end flex items-center gap-2 font-['Lato'] text-[11px] tracking-wide text-foreground tabular-nums"
+          aria-label="Weather: 26 degrees, 23 percent humidity"
+        >
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <Sun className="size-3.5 stroke-[2]" aria-hidden="true" />
+            26°
+          </span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <Droplet className="size-3.5 stroke-[2]" aria-hidden="true" />
+            23%
+          </span>
         </div>
       </div>
 
-      {/* Rule bar: nav · date · location */}
-      <div className="border-t border-b border-foreground mt-2 py-0.5 grid grid-cols-3 items-center">
-        <Link
-          href="/archive"
-          className="justify-self-start font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground/80 underline decoration-foreground/40 underline-offset-2 hover:text-foreground"
-        >
-          All Articles →
-        </Link>
-        <span className="justify-self-center text-center font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground/80">
-          {shownDate}
-        </span>
-        <span className="justify-self-end font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground/80">
-          Berlin, Germany
-        </span>
-      </div>
+      <MastheadDateBar />
     </header>
   );
 }
@@ -107,23 +120,16 @@ const EDITORIAL_PARAS = [
   "Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Proin vel arcu eu tortor facilisis tincidunt. Integer sit amet magna in magna gravida feugiat.",
   "Maecenas fermentum, sem in pharetra pellentesque, velit turpis volutpat ante, in pharetra metus odio a lectus. Nullam eu ante vel sem convallis rutrum. Fusce dictum libero quis erat maximus, vitae volutpat diam luctus.",
   "Vivamus luctus urna sed urna ultricies ac tempor dui sagittis. In condimentum facilisis porta. Sed nec diam eu diam mattis viverra. Nulla fringilla, orci ac euismod semper, magna diam porttitor lorem.",
-  "Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum. Typi non habent claritatem insitam; est usus legentis in iis qui facit eorum claritatem.",
-  "Investigationes demonstraverunt lectores legere me lius quod ii legunt saepius. Claritas est etiam processus dynamicus, qui sequitur mutationem consuetudium lectorum. Mirum est notare quam littera gothica, quam nunc putamus parum claram.",
-  "Anteposuerit litterarum formas humanitatis per seacula quarta decima et quinta decima. Eodem modo typi, qui nunc nobis videntur parum clari, fiant sollemnes in futurum. Ut wisi enim ad minim veniam, quis nostrud exerci tation.",
-  "Sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.",
-  "At vero eos et accusam et justo duo dolores et ea rebum. Kasd gubergren, no sea takimata sanctus est. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat.",
-  "Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est.",
 ];
 
-/** Full silhouette contour — tight-cropped editorial-cutout.png (668×821). */
-const EDITORIAL_SHAPE =
-  "[shape-outside:polygon(51.5%_0%,54.2%_0%,63%_4.1%,66.8%_8.3%,67.2%_12.5%,66%_16.7%,64.5%_20.8%,63.3%_25%,63.8%_29.1%,74.3%_33.3%,80.2%_37.5%,82.3%_41.7%,84.1%_45.8%,84.9%_49.9%,87.9%_54.1%,95.2%_58.2%,99.9%_62.5%,98.5%_66.6%,93.7%_70.8%,91.9%_74.9%,90%_79%,70.5%_83.2%,71.9%_87.5%,73.7%_91.6%,75.1%_95.7%,75.9%_99.9%,24.9%_99.9%,25%_95.7%,26%_91.6%,27.4%_87.5%,28.6%_83.2%,29.6%_79%,12%_74.9%,9.1%_70.8%,1.6%_66.6%,0%_62.5%,2.7%_58.2%,7.2%_54.1%,13%_49.9%,16.3%_45.8%,18.3%_41.7%,20.7%_37.5%,28.6%_33.3%,35.9%_29.1%,36.5%_25%,36.2%_20.8%,36.8%_16.7%,38.3%_12.5%,39.5%_8.3%,42.7%_4.1%,51.5%_0%)]";
+const EDITORIAL_DROP_CAP = "editorial-drop-cap";
 
-/** Editorial spread — figure left, text wraps the silhouette on the right. */
+/** Editorial — figure left, text wraps the silhouette. */
 export function EditorialFeature() {
   return (
-    <section className="my-8">
-      <div className="border-t-[2px] border-foreground mb-4" />
+    <section className="mt-4 mb-8">
+      <div className="border-t-[3px] border-foreground" />
+      <div className="border-t border-foreground mt-[2px] mb-4" />
       <div className="mb-3">
         <SmallCap>Editorial · Placeholder</SmallCap>
         <h2
@@ -137,53 +143,22 @@ export function EditorialFeature() {
         </p>
       </div>
 
-      {/* Mobile: image centred, then two text columns */}
-      <div className="md:hidden">
+      <article className="editorial-flow">
         <img
           src="/editorial-cutout.png"
           alt="Editorial figure"
-          className="mx-auto block w-[min(100%,420px)] h-auto mb-4"
-          width={420}
-          height={516}
+          width={668}
+          height={821}
           decoding="async"
+          className="editorial-flow__figure"
         />
-        <div className="[column-count:2] [column-gap:14px] [column-rule:1px_solid_rgba(0,0,0,0.15)]">
-          {EDITORIAL_PARAS.map((text, i) =>
-            i === 0 ? (
-              <p
-                key={i}
-                className="font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground text-justify hyphens-auto mb-[4px] break-inside-avoid-column [&::first-letter]:font-['Playfair_Display'] [&::first-letter]:font-black [&::first-letter]:float-left [&::first-letter]:text-[38px] [&::first-letter]:leading-[0.8] [&::first-letter]:pr-1.5 [&::first-letter]:pt-1 [&::first-letter]:text-[#b87a7a]"
-              >
-                {text}
-              </p>
-            ) : (
-              <Body key={i} text={text} />
-            )
-          )}
-        </div>
-      </div>
 
-      {/* Desktop — figure flush left (no PNG frame), larger, text wraps silhouette */}
-      <article className="hidden md:block md:flow-root">
-        <div
-          className={`float-left -ml-3 sm:-ml-8 lg:-ml-12 w-[min(58%,640px)] max-w-[640px] mr-5 mb-1 [shape-margin:0.75rem] ${EDITORIAL_SHAPE}`}
-        >
-          <img
-            src="/editorial-cutout.png"
-            alt="Editorial figure"
-            width={640}
-            height={787}
-            decoding="async"
-            className="block w-full h-auto select-none"
-          />
+        <div className="editorial-flow__text">
+          <p className={EDITORIAL_DROP_CAP}>{EDITORIAL_PARAS[0]}</p>
+          {EDITORIAL_PARAS.slice(1).map((text, i) => (
+            <Body key={i} text={text} />
+          ))}
         </div>
-
-        <p className="font-['Libre_Baskerville'] text-[11px] leading-[1.35] text-foreground text-justify hyphens-auto mb-[4px] [&::first-letter]:font-['Playfair_Display'] [&::first-letter]:font-black [&::first-letter]:float-left [&::first-letter]:text-[52px] [&::first-letter]:leading-[0.75] [&::first-letter]:pr-2 [&::first-letter]:pt-1 [&::first-letter]:text-[#b87a7a]">
-          {EDITORIAL_PARAS[0]}
-        </p>
-        {EDITORIAL_PARAS.slice(1).map((text, i) => (
-          <Body key={i} text={text} />
-        ))}
       </article>
 
       <p className="font-['Lato'] text-[8px] leading-[1.4] text-foreground/60 mt-2 text-center md:text-left">
@@ -501,13 +476,13 @@ export function PaperLayout({ children }: { children: React.ReactNode }) {
       }}
     >
       <div className="relative px-3 sm:px-8 lg:px-12">
-        {/* Repeating "fold" creases every 95vh */}
+        {/* Repeating "fold" creases every 100vh */}
         <div
           className="pointer-events-none absolute inset-0 z-20"
           style={{
             backgroundImage:
               "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 96.4%, rgba(0,0,0,0.10) 97.6%, rgba(0,0,0,0.16) 98.3%, rgba(255,255,255,0.28) 99.1%, rgba(0,0,0,0) 100%)",
-            backgroundSize: "100% 95vh",
+            backgroundSize: "100% 100vh",
             backgroundRepeat: "repeat-y",
           }}
         />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewspaperPreloader } from "./components/NewspaperPreloader";
 import { PaperLayout } from "./components/newspaper";
 import "@/styles/index.css";
 
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <PaperLayout>{children}</PaperLayout>
+        <NewspaperPreloader>
+          <PaperLayout>{children}</PaperLayout>
+        </NewspaperPreloader>
       </body>
     </html>
   );

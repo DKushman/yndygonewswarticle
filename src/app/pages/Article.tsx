@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SmallCap, Logo, Header, Footer } from "../components/newspaper";
+import { SmallCap, Logo, Header, Footer, ArticleHero } from "../components/newspaper";
 import { getArticle, formatDate, ARTICLES } from "../data/articles";
 
 export default function Article({ id }: { id: string }) {
@@ -50,15 +50,12 @@ export default function Article({ id }: { id: string }) {
 
         {/* Hero */}
         <figure className="mt-4">
-          <img
-            src={article.hero}
+          <ArticleHero
+            hero={article.hero}
+            heroVideo={article.heroVideo}
             alt={article.headline}
+            heroColor={article.heroColor}
             className="w-full max-h-[60vh] object-cover"
-            style={{
-              filter: article.heroColor
-                ? "contrast(1.03) saturate(1.02)"
-                : "grayscale(100%) contrast(1.06) brightness(0.96)",
-            }}
           />
           <figcaption className="font-['Lato'] text-[8px] leading-[1.4] text-foreground/70 mt-1">
             {article.heroCaption}

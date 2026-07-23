@@ -16,6 +16,7 @@ export type Article = {
   byline: string;
   dateISO: string; // YYYY-MM-DD
   hero: string;
+  heroVideo?: string;
   heroCaption: string;
   heroColor?: boolean; // render in color instead of grayscale
   dek: string; // short summary for archive
@@ -25,14 +26,15 @@ export type Article = {
 export const ARTICLES: Article[] = [
   {
     id: "a-question-of-affordability",
-    section: "Culture",
+    section: "By David Joel Chiosea",
     kicker: "Frieze Week in London raises concerns about the high cost of many works",
     headline: "A question of affordability",
-    byline: "By Scott McFarlane",
+    byline: "By David Joel Chiosea",
     dateISO: "2024-10-30",
     hero: PLACEHOLDER_IMAGES.artFair,
+    heroVideo: "/frieze-video.mp4",
     heroCaption:
-      "From left, Peter Blake’s (2003) “Bang Bang” at Frieze Masters, and “Commercial Roads” by Emile Hart, at Frieze London.",
+      "MONOGRAMM belt campaign 2024 — shot by Jonas Wenzel, with Constantin Gruijic as the model.",
     dek: "What has become known as Frieze Week converges on London — but is the thriving contemporary art market accessible to all?",
     body: [
       `What has become known as Frieze Week in London is the time the international art world converges on the city, where a cluster of galleries mount special exhibitions for afternoon art collectors. But is the thriving contemporary art market accessible to all at a range of prices?`,

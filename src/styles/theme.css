@@ -179,3 +179,94 @@
     line-height: 1.5;
   }
 }
+
+/* Editorial — floated figure, text moulds to silhouette */
+.editorial-flow {
+  overflow: visible;
+}
+
+.editorial-flow::after {
+  clear: both;
+  content: "";
+  display: table;
+}
+
+.editorial-flow__figure {
+  display: block;
+  float: left;
+  height: auto;
+  margin: 0 1.75em 0.75em 0;
+  -webkit-shape-image-threshold: 0.45;
+  shape-image-threshold: 0.45;
+  shape-margin: 1.2em;
+  -webkit-shape-outside: url("/editorial-cutout.png");
+  shape-outside: url("/editorial-cutout.png");
+  width: clamp(140px, 42vw, 200px);
+}
+
+.editorial-flow__text {
+  overflow: visible;
+}
+
+.editorial-flow__text > p {
+  overflow: visible;
+}
+
+.editorial-drop-cap {
+  color: #111111;
+  font-family: "Libre Baskerville", serif;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: justify;
+  hyphens: auto;
+  margin-bottom: 4px;
+}
+
+.editorial-drop-cap::first-letter {
+  color: #b87a7a;
+  font-family: "Playfair Display", serif;
+  font-weight: 900;
+  initial-letter: 3 2;
+  margin-right: 0.14em;
+  padding-right: 0.1em;
+}
+
+@supports not (initial-letter: 3) {
+  .editorial-drop-cap::first-letter {
+    float: left;
+    font-size: 2.6em;
+    line-height: 0.85;
+    margin-right: 0.1em;
+    padding-top: 0.06em;
+  }
+}
+
+@media (min-width: 768px) {
+  .editorial-flow__figure {
+    margin-right: 2em;
+    shape-margin: 1.5em;
+    width: clamp(420px, 52vw, 620px);
+  }
+
+  .editorial-drop-cap::first-letter {
+    initial-letter: 4 2;
+  }
+
+  @supports not (initial-letter: 3) {
+    .editorial-drop-cap::first-letter {
+      font-size: 3.4em;
+      line-height: 0.75;
+    }
+  }
+}
+
+/* ── Newspaper preloader — corner peel bottom-right ── */
+.preloader-peel-scene {
+  transform-style: preserve-3d;
+}
+
+.preloader-peel-sheet {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
